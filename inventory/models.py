@@ -57,11 +57,33 @@ class Rental(models.Model):
          validators=[phone_validator],
     )
 
-    def save(self, *args, **kwargs):
-        # Run validation (prevents overlaps, invalid dates, etc.)
-        self.full_clean()
+    def clean(self):
+        if not self.start_date or not self.return_date:
+            raise ValidationError({
+                'start_date': 'Start date is required.',
+                'return_date': 'Return date is required.'
+            })
 
-        is_new = self.pk is None  # check if this is a new Rental
+        if self.start_date > self.return_date:
+            raise ValidationError({
+                'return_date': 'Return date must be after start date.'
+            })
+
+        if self.dress_id.status != 'available' and not self.pk:
+            raise ValidationError('This dress is not available for rental.')
+
+        overlapping = Rental.objects.filter(
+            dress_id=self.dress_id,
+            start_date__lt=self.return_date,
+            return_date__gt=self.start_date,
+        ).exclude(pk=self.pk)
+            
+        if overlapping.exists():
+            raise ValidationError('This dress is already booked for these dates.')
+
+    def save(self, *args, **kwargs):
+        self.full_clean()  # This will call clean()
+        is_new = self.pk is None
         super().save(*args, **kwargs)  # save Rental first
 
         # Case 1: New rental created → mark dress as rented

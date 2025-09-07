@@ -1,13 +1,49 @@
-__pycache__/
-*.pyc
-*.sqlite3
+# Django
 *.log
-.env
-*.DS_Store
+*.pot
+*.pyc
+__pycache__/
+local_settings.py
 db.sqlite3
+db.sqlite3-journal
+media/
+
+# Python
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+
+# Virtual Environment
+.env
+.venv
+env/
+venv/
+ENV/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Project specific
 /static/
 /media/
-/venv/
-/.env/
-/*.py[cod]
+migrations/*.py
+!migrations/__init__.py
+
+# Dependencies
 Pipfile.lock

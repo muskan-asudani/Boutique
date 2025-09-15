@@ -65,7 +65,7 @@ def set_dress_available(request, dress_id):
     except Dress.DoesNotExist:
         raise Http404("Dress not found")
     
-def dress_rental_history(request, dress_id):
+""" def dress_rental_history(request, dress_id):
     rentals= Rental.objects.filter(dress_id=dress_id).order_by('-start_date')
 
     data={
@@ -82,7 +82,7 @@ def dress_rental_history(request, dress_id):
             "deposit_returned": rental.Deposit_returned
         })
 
-    return JsonResponse(data)
+    return JsonResponse(data) """
 
 class DressViewSet(viewsets.ModelViewSet):
     queryset = Dress.objects.all()
@@ -109,7 +109,7 @@ class DressViewSet(viewsets.ModelViewSet):
             'message': 'Dress is available' if is_available else 'Dress is not available for these dates'
         })
 
-    @action(detail=True, methods=['get'])
+    """ @action(detail=True, methods=['get'])
     def history(self, request, pk=None):
         dress = self.get_object()
         rentals = Rental.objects.filter(
@@ -117,7 +117,26 @@ class DressViewSet(viewsets.ModelViewSet):
         ).order_by('-start_date')  # Most recent first
         
         serializer = RentalSerializer(rentals, many=True)
-        return Response(serializer.data)
+        return Response(serializer.data) """
+    
+    @action(detail=True, methods=['get'])
+    def history(self, request, pk=None):
+        dress = self.get_object()
+        rentals = Rental.objects.filter(dress_id=dress).order_by('-start_date')
+        
+        history = [
+            {
+                "renter_name": rental.renter_name,
+                "start_date": rental.start_date,
+                "return_date": rental.return_date,
+                "is_returned": rental.is_returned,
+                "Deposit_returned": rental.Deposit_returned  
+            } for rental in rentals
+        ]
+        return Response({
+            "total_rentals": rentals.count(),
+            "history": history
+        })
 
 class CategoryViewSet(viewsets.ModelViewSet):
     queryset = Category.objects.all()
